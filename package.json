@@ -1,0 +1,15 @@
+{
+  "name": "digi-cam",
+  "productName": "Digi Cam",
+  "version": "1.0.0",
+  "description": "Digi Cam — standalone retro digital camera app for Mac and Windows",
+  "author": "Bert Studio",
+  "license": "MIT",
+  "scripts": {
+    "build:mac": "python3 scripts/build-mac.py",
+    "build:dmg": "python3 scripts/build-mac.py --dmg"
+  },
+  "devDependencies": {
+    "electron": "33.4.11"
+  }
+}

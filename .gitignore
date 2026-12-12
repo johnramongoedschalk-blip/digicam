@@ -1,0 +1,8 @@
+node_modules/
+dist/
+build/mac-runtime/
+*.dmg
+*.zip
+*.app/
+.DS_Store
+!build/dmg-assets/.DS_Store

@@ -1,0 +1,125 @@
+/* DIGI CAM (was Photo Booth / Polaroid): the window is Linny's camera picture itself, no frame / title bar / resize edges (like Voicemail).
+   The screen's contents (info, menu, toasts, effects labels) use the gf.os pixel style: Pixelify + Silkscreen (declared in notes.css).
+   Exact look of everything ON the screen = Claude's PLACEHOLDER in that style. */
+.win.skin-camera{background:transparent;border:0;border-radius:0;box-shadow:none;min-width:0;min-height:0}
+.win.skin-camera .tb,.win.skin-camera .rz{display:none}
+.win.skin-camera .body{background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.win.skin-camera.anim{transition:transform .25s ease-in,opacity .25s ease-in}
+
+/* scaled with CSS zoom (like Voicemail) so the screen text stays sharp */
+.dc{position:absolute;left:0;top:0;--ink:#4a3f78;color:#fff;font:13px 'Pixelify',monospace;-webkit-font-smoothing:none;user-select:none}
+.dc-body{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;filter:drop-shadow(6px 8px 0 rgba(40,20,60,.25))}
+.dc-keys{position:absolute;inset:0;z-index:3}
+.dc-press{position:absolute;z-index:2;pointer-events:none;opacity:0;background:rgba(0,0,0,.35);box-shadow:inset 0 3px 6px rgba(0,0,0,.6)}
+.dc-press.on{opacity:1}
+
+/* the screen: black LCD, live view 4:3 in the middle (black bars at the sides, like a real camera) */
+.dc-lcd{position:absolute;z-index:4;background:#05040a;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.dc-lcd .pb-screen{position:relative;height:100%;aspect-ratio:4/3;overflow:hidden}
+.pb-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pb.nocam .pb-canvas{opacity:0}
+.pb-msg{position:absolute;inset:0;display:none;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center;padding:30px;font:14px 'Pixelify',monospace}
+.pb.nocam .pb-msg{display:flex}
+.pb-msg-btns{display:flex;gap:8px}
+.pb-msg-btns button{font:9px 'Silkscreen',monospace;border:0;background:#ff8fc8;color:var(--ink);padding:5px 9px;cursor:pointer;box-shadow:inset 0 0 0 2px var(--ink)}
+.pb-msg-btns button:hover{background:#fff}
+
+/* effects grid: labels + click targets over the 3x3 live tiles drawn in the canvas; arrows move the pink cursor */
+.pb-cells{position:absolute;inset:0;display:none;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:1.67%;padding:1.25%}
+.pb.grid .pb-cells{display:grid}
+.pb-cell{position:relative;cursor:pointer;display:flex;align-items:flex-end;justify-content:center}
+.pb-cell.cur{box-shadow:inset 0 0 0 3px #ff8fc8}
+.pb-cell.sel span{background:#ff8fc8}
+.pb-cell.empty{cursor:default;box-shadow:none}
+.pb-cell span{margin-bottom:3px;padding:1px 4px;font:8px 'Silkscreen',monospace;color:var(--ink);background:#fff;box-shadow:inset 0 0 0 1px var(--ink)}
+.pb-cell.empty span{display:none}
+.dc-pages{position:absolute;left:0;right:0;top:2px;display:none;justify-content:center;gap:5px}
+.pb.grid .dc-pages{display:flex;align-items:center}
+.dc-pname{font:8px 'Silkscreen',monospace;margin-right:6px;text-shadow:1px 1px 0 #000}
+.dc-pages b{width:6px;height:6px;background:#fff;opacity:.5}.dc-pages b.on{background:#ff8fc8;opacity:1}
+
+/* playback */
+.pb-view{position:absolute;inset:0;display:none;background:#05040a;align-items:center;justify-content:center}
+.pb-view.on{display:flex}
+.pb-view img{max-width:100%;max-height:100%;object-fit:contain;cursor:grab}
+.pb-view.empty img{display:none}
+.dc-noph{display:none;font:11px 'Silkscreen',monospace;opacity:.8}.pb-view.empty .dc-noph{display:block}
+.dc-pinfo{position:absolute;right:8px;top:6px;font:10px 'Silkscreen',monospace;text-shadow:1px 1px 0 #000}
+
+/* MENU */
+.dc-menu{position:absolute;inset:0;display:none;flex-direction:column;background:rgba(10,8,20,.82);padding:10px 14px}
+.pb.menu .dc-menu:not(.dc-share),.pb.share .dc-share{display:flex}
+.dc-menu li.soon{opacity:.45}
+.dc-mt{font:11px 'Silkscreen',monospace;color:#ff8fc8;margin-bottom:8px}
+.dc-menu ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.dc-menu li{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;font:13px 'Pixelify',monospace;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.dc-menu li.cur{background:#ff8fc8;color:var(--ink);box-shadow:inset 0 0 0 2px #fff}
+.dc-menu li b{font:10px 'Silkscreen',monospace}
+.dc-mh{margin-top:auto;font:8px 'Silkscreen',monospace;opacity:.6}
+
+/* info on the screen (DISP. hides it) */
+.dc-osd{position:absolute;inset:0;pointer-events:none;font:10px 'Silkscreen',monospace;text-shadow:1px 1px 0 #000,-1px 0 0 #000}
+.dc-osd span{position:absolute}
+.dc-mode{left:7px;top:6px}.dc-timer{right:7px;top:6px}.dc-fx{left:7px;bottom:6px}.dc-count{right:7px;bottom:6px}
+.pb.nodisp .dc-osd > span:not(.pb-dots),.pb.grid .dc-osd,.pb.menu .dc-osd,.pb.play .dc-osd,.pb.share .dc-osd{display:none}
+.pb-dots{left:50%;top:6px;transform:translateX(-50%);display:flex;gap:3px;opacity:0}
+.pb.busy .pb-dots{opacity:1}
+.pb-dots i{width:6px;height:6px;background:rgba(255,255,255,.4)}.pb-dots i.on{background:#ff8fc8}
+.dc-toast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);padding:3px 8px;font:10px 'Silkscreen',monospace;color:var(--ink);background:#fff;
+  box-shadow:inset 0 0 0 2px var(--ink);opacity:0;pointer-events:none;white-space:nowrap}
+.dc-toast.on{animation:dctoast 1.3s steps(6)}
+@keyframes dctoast{0%,80%{opacity:1}100%{opacity:0}}
+
+/* countdown + flash */
+.pb-count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
+  font:110px 'Pixelify',monospace;color:#fff;text-shadow:4px 4px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink);opacity:0}
+.pb-count.on{animation:pbcount 1s steps(6)}
+@keyframes pbcount{0%{opacity:0;transform:scale(1.4)}20%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+.pb-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.pb-flash.go{animation:pbflash .55s steps(5)}
+@keyframes pbflash{0%{opacity:1}100%{opacity:0}}
+
+/* diary snap banner (PLACEHOLDER wording) */
+.pb-target{display:none;position:absolute;left:50%;top:22px;transform:translateX(-50%);align-items:center;gap:6px;padding:3px 3px 3px 8px;white-space:nowrap;
+  background:#ffc6e2;color:var(--ink);font:8px 'Silkscreen',monospace;box-shadow:inset 0 0 0 2px var(--ink)}
+.pb.diary-mode .pb-target{display:flex}
+.pb-target button{font:8px 'Silkscreen',monospace;border:0;background:#fff;color:var(--ink);padding:3px 6px;cursor:pointer;box-shadow:inset 0 0 0 2px var(--ink)}
+
+/* Animal Friends pose mode (Simon's tool): the screen grows over the whole camera while it's open */
+.pb.posing .dc-lcd{left:0 !important;top:0 !important;width:100% !important;height:100% !important;z-index:6}
+.af-pose{position:absolute;inset:0;z-index:5}
+.af-box{position:absolute;border:2px dashed #fff;cursor:move;box-sizing:border-box}
+.af-box.sel{border-color:#ff8fc8}
+.af-box span{position:absolute;left:4px;top:4px;font:10px 'Silkscreen',monospace;color:var(--ink);background:#fff;padding:2px 6px;box-shadow:inset 0 0 0 2px var(--ink)}
+.af-bar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;color:var(--ink);
+  background:#fff7fb;font:11px 'Silkscreen',monospace;box-shadow:inset 0 0 0 3px var(--ink),5px 5px 0 rgba(70,40,110,.25)}
+.af-bar b{font-weight:normal;color:#e0569b}
+.af-bar .af-name{margin-right:auto}
+.af-bar button{font:10px 'Silkscreen',monospace;padding:4px 8px;cursor:pointer;border:0;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink),2px 2px 0 rgba(70,40,110,.2)}
+.af-bar button:hover{background:#bdf1f4}
+/* SHARE can list many folders (one row each): the list scrolls, the picked row stays in view (drawShare) */
+.dc-share ul{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}
+.dc-share ul li{flex:none}
+
+/* ---------- video mode (Simon, Dec 2026) ----------
+   While filming: the camera's own "● Rec" badge top right and the seconds counter (4") bottom right, after Simon's reference shots of her camera. */
+.dc-rec,.dc-secs{display:none;position:absolute;pointer-events:none;z-index:6}
+.pb.recording:not(.play):not(.menu):not(.grid):not(.share) .dc-rec,
+.pb.recording:not(.play):not(.menu):not(.grid):not(.share) .dc-secs{display:flex}
+.pb.recording .dc-timer,.pb.recording .dc-count{visibility:hidden}
+.dc-rec{right:8px;top:7px;align-items:center;gap:5px;padding:3px 9px 3px 6px;border-radius:5px;
+  background:rgba(62,60,52,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.35);
+  font:bold 16px/1 Arial,Helvetica,sans-serif;color:#ffa6d4;letter-spacing:.2px;text-shadow:0 1px 0 #2a1222,1px 0 0 #2a1222,-1px 0 0 #2a1222,0 -1px 0 #2a1222}
+.dc-rec i{width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#ff9ccc 0 18%,#f0559b 45%,#d8337c 100%);
+  box-shadow:0 0 0 1px rgba(60,10,35,.55)}
+.dc-secs{right:10px;bottom:6px;font:bold 22px/1 'Arial Narrow',Arial,Helvetica,sans-serif;color:#bdeeff;
+  text-shadow:1px 1px 0 #164a70,-1px 1px 0 #164a70,1px -1px 0 #164a70,-1px -1px 0 #164a70,0 0 4px rgba(120,210,255,.6)}
+/* playback: a video shows its first frame + a play mark; it plays in place (Space or a click) */
+.dc-vid{display:none;max-width:100%;max-height:100%;object-fit:contain}
+.pb-view.playing .dc-vid{display:block}
+.pb-view.playing img,.pb-view.playing .dc-playbtn{display:none}
+.dc-playbtn{display:none;position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;
+  background:rgba(20,18,26,.6);box-shadow:0 0 0 2px rgba(255,255,255,.75);pointer-events:none}
+.dc-playbtn::after{content:'';position:absolute;left:18px;top:13px;border-style:solid;border-width:10px 0 10px 16px;border-color:transparent transparent transparent #fff}
+.pb-view.isvid:not(.playing) .dc-playbtn{display:block}
+.pb-view.isvid img{cursor:pointer}

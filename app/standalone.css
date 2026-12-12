@@ -1,0 +1,9 @@
+/* Digi Cam app: a see-through page with only the camera on it */
+@font-face{font-family:'Pixelify';src:url('fonts/pixelify-gf-400.woff2') format('woff2');font-weight:400}
+@font-face{font-family:'Pixelify';src:url('fonts/pixelify-gf-700.woff2') format('woff2');font-weight:700}
+@font-face{font-family:'Silkscreen';src:url('fonts/silkscreen-400.woff2') format('woff2')}
+@font-face{font-family:'Audiowide';src:url('fonts/audiowide.woff2') format('woff2')}
+:root{--tb-h:1px}   /* photobooth.js reads the taskbar height from here; there's no taskbar */
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+#desktop{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;--tb-h:1px}
+#cam{position:absolute}

@@ -1,0 +1,15 @@
+Digi Cam won't open?
+
+1. Drag Digi Cam to Applications, then try opening it once from Applications.
+   Your Mac may say it can't verify the developer. Click Done.
+2. Open System Settings > Privacy & Security, scroll down, and click "Open Anyway" next to Digi Cam.
+3. Open Digi Cam again, click Open, and allow Camera and Microphone access.
+
+If your Mac says Digi Cam "is damaged and can't be opened":
+it isn't — macOS just added a download quarantine flag. Open Terminal, paste this line, and press Enter:
+
+    xattr -cr "/Applications/Digi Cam.app"
+
+Then open Digi Cam again.
+
+Your photos and videos are saved in Pictures > Digi Cam.

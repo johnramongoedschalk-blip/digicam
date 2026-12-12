@@ -1,0 +1,9 @@
+{
+  "name": "digi-cam",
+  "productName": "Digi Cam",
+  "version": "1.0.0",
+  "description": "Digi Cam: the gf.os camera as its own app",
+  "author": "Bert Studio",
+  "main": "main.js",
+  "private": true
+}
