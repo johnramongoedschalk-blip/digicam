@@ -23,20 +23,46 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } },
 ]);
 
-// where the photos go: Pictures/Digi Cam (Windows + Mac)
-const photosDir = () => process.env.DIGICAM_PHOTOS_DIR || path.join(app.getPath('pictures'), 'Digi Cam');
+// where the photos go: custom folder if chosen in Settings, else Pictures/Digi Cam (Windows + Mac)
+const defaultPhotosDir = () => path.join(app.getPath('pictures'), 'Digi Cam');
+const settingsPath = () => path.join(app.getPath('userData'), 'settings.json');
+function readSettings() {
+  try {
+    if (fs.existsSync(settingsPath())) return JSON.parse(fs.readFileSync(settingsPath(), 'utf8')) || {};
+  } catch (_e) {}
+  return {};
+}
+function writeSettings(next) {
+  fs.mkdirSync(app.getPath('userData'), { recursive: true });
+  fs.writeFileSync(settingsPath(), JSON.stringify(next, null, 2));
+}
+const photosDir = () => process.env.DIGICAM_PHOTOS_DIR || readSettings().saveDir || defaultPhotosDir();
 const safeName = n => String(n || 'photo.jpg').replace(/[\\/:*?"<>|]/g, '_');
 
 let win = null;
 let flushing = false;
 let flushDoneCb = null;
+let normalPos = null;
+
+function calcLayout(maxSize, refWin) {
+  const disp = refWin && !refWin.isDestroyed()
+    ? screen.getDisplayMatching(refWin.getBounds())
+    : screen.getPrimaryDisplay();
+  const wa = disp.workArea;
+  const z = maxSize
+    ? Math.min((wa.width - PAD * 2) / IW, (wa.height - PAD * 2) / IH)
+    : Math.min(1, (wa.width * 0.85) / IW, (wa.height * 0.85) / IH);
+  const w = Math.round(IW * z + PAD * 2), h = Math.round(IH * z + PAD * 2);
+  const x = wa.x + Math.round((wa.width - w) / 2);
+  const y = wa.y + Math.round((wa.height - h) / 2);
+  return { z, w, h, x, y };
+}
 
 function create() {
-  const wa = screen.getPrimaryDisplay().workAreaSize;
-  const z = Math.min(1, (wa.width * 0.85) / IW, (wa.height * 0.85) / IH);   // big screens: real size; small ones: shrunk to fit
-  const w = Math.round(IW * z + PAD * 2), h = Math.round(IH * z + PAD * 2);
+  const s = readSettings();
+  const { z, w, h, x, y } = calcLayout(!!s.maxSize, null);
   win = new BrowserWindow({
-    width: w, height: h, useContentSize: true,
+    x, y, width: w, height: h, useContentSize: true,
     frame: false, transparent: true, hasShadow: false, resizable: false, maximizable: false, fullscreenable: false,
     backgroundColor: '#00000000', title: 'Digi Cam', show: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, autoplayPolicy: 'no-user-gesture-required' },
@@ -106,6 +132,57 @@ ipcMain.on('dc:open-privacy', () => {
   if (process.platform === 'darwin') {
     shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_Camera').catch(() => {});
   }
+});
+
+ipcMain.handle('dc:get-settings', () => {
+  const s = readSettings();
+  return { saveDir: photosDir(), defaultDir: defaultPhotosDir(), isCustom: !!s.saveDir, maxSize: !!s.maxSize };
+});
+ipcMain.handle('dc:set-max-size', (_e, on) => {
+  const s = readSettings();
+  const next = on == null ? !s.maxSize : !!on;
+  if (win && !win.isDestroyed()) {
+    if (next && !s.maxSize) {
+      const [wx, wy] = win.getPosition();
+      normalPos = { x: wx, y: wy };
+    }
+    const { z, w, h, x, y } = calcLayout(next, win);
+    const targetX = !next && normalPos ? normalPos.x : x;
+    const targetY = !next && normalPos ? normalPos.y : y;
+    win.setResizable(true);
+    win.setBounds({ x: targetX, y: targetY, width: w, height: h });
+    win.setResizable(false);
+    if (!next) normalPos = null;
+    s.maxSize = next;
+    writeSettings(s);
+    return { maxSize: next, z };
+  }
+  s.maxSize = next;
+  writeSettings(s);
+  return { maxSize: next, z: 1 };
+});
+ipcMain.handle('dc:choose-save-dir', async () => {
+  const cur = photosDir();
+  fs.mkdirSync(cur, { recursive: true });
+  const { canceled, filePaths } = await dialog.showOpenDialog(win, {
+    title: 'Choose Save Folder',
+    defaultPath: cur,
+    properties: ['openDirectory', 'createDirectory'],
+  });
+  if (canceled || !filePaths || !filePaths[0]) {
+    const s = readSettings();
+    return { ok: false, saveDir: photosDir(), defaultDir: defaultPhotosDir(), isCustom: !!s.saveDir };
+  }
+  const s = readSettings();
+  s.saveDir = filePaths[0];
+  writeSettings(s);
+  return { ok: true, saveDir: s.saveDir, defaultDir: defaultPhotosDir(), isCustom: true };
+});
+ipcMain.handle('dc:reset-save-dir', () => {
+  const s = readSettings();
+  delete s.saveDir;
+  writeSettings(s);
+  return { ok: true, saveDir: defaultPhotosDir(), defaultDir: defaultPhotosDir(), isCustom: false };
 });
 
 // every new photo is also saved as a real file in Pictures/Digi Cam

@@ -1,6 +1,6 @@
 # Digi Cam
 
-A standalone retro digital camera app for macOS and Windows. The window is the camera itself — frameless, transparent around the body, with click-through margins, live WebGL filters, LUT film looks, face stickers, green-screen cutouts, 3D Animal Friends, 4-strip photobooth shots, and video recording.
+A standalone retro digital camera app for macOS and Windows. The window is the camera itself — frameless, transparent around the body, with click-through margins, live WebGL filters, LUT film looks, digital/aero presets, face stickers, green-screen cutouts, 3D Animal Friends, 4-strip & 2x2 4-grid photobooth shots (with per-square filter combos), and video recording.
 
 **Website:** https://johnramongoedschalk-blip.github.io/digicam/
 
@@ -17,19 +17,21 @@ A standalone retro digital camera app for macOS and Windows. The window is the c
    ```sh
    xattr -cr "/Applications/Digi Cam.app"
    ```
-4. Allow **Camera** and **Microphone** access when prompted. All photos and videos save automatically to `~/Pictures/Digi Cam`.
+4. Allow **Camera** and **Microphone** access when prompted. Photos and videos save automatically to `~/Pictures/Digi Cam` (or any custom folder chosen in Settings `⚙`).
 
 ## Controls
 
 | Button / Key | Action |
 |---|---|
-| Shutter / `Space` | Take photo, start/stop 4-strip, start/stop video |
-| Power (yellow) | Close Digi Cam |
-| Mode dial | Switch between Single, 4-Strip, and Video |
-| `FUNC./SET` / `Enter` | Open 3x3 live effects grid |
+| Shutter / `Space` | Take photo, start/stop 4-strip or 4-grid, start/stop video |
+| `✕` / Power (yellow) | Close Digi Cam |
+| `⚙` | Open Settings (choose custom Save Folder, open folder, or toggle Max Fit size) |
+| `⤢` | Toggle Max Fit (expand camera to fill screen while keeping its shape) |
+| Mode dial | Switch between Single, 4-Strip, 4-Grid, and Video |
+| `FUNC./SET` / `Enter` | Open 3x3 live effects grid (including `DIGICAM`, `AERO`, and `4-MIX` presets) |
 | Wheel left/right / Arrow keys / Scroll | Cycle effects or navigate menus and playback |
 | Wheel down | Cycle self-timer (Off, 3s, 5s, 10s) |
-| `MENU` | Open settings menu (Mode, Self-timer, Effect) |
+| `MENU` | Open menu (Mode, Self-timer, Effect, 4-Shot Mix, Save folder) |
 | Play button | Playback gallery (drag any photo/video directly to Desktop) |
 | Print/Share button | Show in folder or delete photo |
 | `DISP.` | Toggle on-screen HUD |

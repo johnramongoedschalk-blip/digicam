@@ -47,8 +47,19 @@
 .dc-pinfo{position:absolute;right:8px;top:6px;font:10px 'Silkscreen',monospace;text-shadow:1px 1px 0 #000}
 
 /* MENU */
-.dc-menu{position:absolute;inset:0;display:none;flex-direction:column;background:rgba(10,8,20,.82);padding:10px 14px}
-.pb.menu .dc-menu:not(.dc-share),.pb.share .dc-share{display:flex}
+.dc-menu{position:absolute;inset:0;display:none;flex-direction:column;background:rgba(10,8,20,.86);padding:10px 14px}
+.pb.menu .dc-menu:not(.dc-share):not(.dc-settings),.pb.share .dc-share,.pb.settings .dc-settings{display:flex}
+.dc-spath{margin:0 0 7px;padding:5px 8px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);
+  font:9px 'Silkscreen',monospace;color:#8ce7f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:left}
+.dc-topctl{position:absolute;right:18px;top:10px;z-index:7;display:flex;gap:6px}
+.pb.posing .dc-topctl{display:none}
+.dc-ctl{width:26px;height:26px;padding:0;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,#43414a,#1d1b22);border:1.5px solid rgba(255,255,255,.45);
+  box-shadow:0 2px 5px rgba(0,0,0,.55),inset 0 1px 1px rgba(255,255,255,.25);color:#fff;font:14px/1 system-ui,sans-serif}
+.dc-ctl-x:hover{background:#d94c7a;border-color:#fff}
+.dc-ctl-set:hover{background:#5a468a;border-color:#fff}
+.dc-ctl-max:hover,.dc-ctl-max.on{background:#c4457f;border-color:#fff}
+.dc-ctl:active{transform:translateY(1px)}
 .dc-menu li.soon{opacity:.45}
 .dc-mt{font:11px 'Silkscreen',monospace;color:#ff8fc8;margin-bottom:8px}
 .dc-menu ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
@@ -61,7 +72,7 @@
 .dc-osd{position:absolute;inset:0;pointer-events:none;font:10px 'Silkscreen',monospace;text-shadow:1px 1px 0 #000,-1px 0 0 #000}
 .dc-osd span{position:absolute}
 .dc-mode{left:7px;top:6px}.dc-timer{right:7px;top:6px}.dc-fx{left:7px;bottom:6px}.dc-count{right:7px;bottom:6px}
-.pb.nodisp .dc-osd > span:not(.pb-dots),.pb.grid .dc-osd,.pb.menu .dc-osd,.pb.play .dc-osd,.pb.share .dc-osd{display:none}
+.pb.nodisp .dc-osd > span:not(.pb-dots),.pb.grid .dc-osd,.pb.menu .dc-osd,.pb.play .dc-osd,.pb.share .dc-osd,.pb.settings .dc-osd{display:none}
 .pb-dots{left:50%;top:6px;transform:translateX(-50%);display:flex;gap:3px;opacity:0}
 .pb.busy .pb-dots{opacity:1}
 .pb-dots i{width:6px;height:6px;background:rgba(255,255,255,.4)}.pb-dots i.on{background:#ff8fc8}
@@ -104,8 +115,8 @@
 /* ---------- video mode (Simon, Dec 2026) ----------
    While filming: the camera's own "● Rec" badge top right and the seconds counter (4") bottom right, after Simon's reference shots of her camera. */
 .dc-rec,.dc-secs{display:none;position:absolute;pointer-events:none;z-index:6}
-.pb.recording:not(.play):not(.menu):not(.grid):not(.share) .dc-rec,
-.pb.recording:not(.play):not(.menu):not(.grid):not(.share) .dc-secs{display:flex}
+.pb.recording:not(.play):not(.menu):not(.grid):not(.share):not(.settings) .dc-rec,
+.pb.recording:not(.play):not(.menu):not(.grid):not(.share):not(.settings) .dc-secs{display:flex}
 .pb.recording .dc-timer,.pb.recording .dc-count{visibility:hidden}
 .dc-rec{right:8px;top:7px;align-items:center;gap:5px;padding:3px 9px 3px 6px;border-radius:5px;
   background:rgba(62,60,52,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.35);
@@ -123,3 +134,23 @@
 .dc-playbtn::after{content:'';position:absolute;left:18px;top:13px;border-style:solid;border-width:10px 0 10px 16px;border-color:transparent transparent transparent #fff}
 .pb-view.isvid:not(.playing) .dc-playbtn{display:block}
 .pb-view.isvid img{cursor:pointer}
+
+/* 4-Grid capture freeze squares + Custom 4-Mix editor */
+.pb-gfreeze{position:absolute;inset:0;display:none;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:1.39%;padding:1.04%;pointer-events:none;z-index:2}
+.pb.gcapturing .pb-gfreeze{display:grid}
+.pb-gfreeze img{width:100%;height:100%;object-fit:cover;display:block;opacity:0}
+.pb-gfreeze img.on{opacity:1}
+
+.dc-mix{position:absolute;inset:0;display:none;flex-direction:column;z-index:5;pointer-events:auto}
+.pb.mix .dc-mix{display:flex}
+.pb.mix .dc-osd{display:none}
+.dc-mix-grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:1.39%;padding:1.04%}
+.dc-mix-sq{position:relative;cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.dc-mix-sq.cur{box-shadow:inset 0 0 0 3px #ff8fc8}
+.dc-mix-sq span{position:absolute;left:5px;bottom:5px;padding:2px 5px;font:8px 'Silkscreen',monospace;color:var(--ink);background:#fff;box-shadow:inset 0 0 0 1px var(--ink)}
+.dc-mix-sq.cur span{background:#ff8fc8}
+.dc-mix-bar{height:24px;box-sizing:border-box;display:flex;align-items:center;gap:5px;padding:0 6px;background:rgba(10,8,20,.88);border-top:1px solid rgba(255,255,255,.22)}
+.dc-mix-bar button{font:8px 'Silkscreen',monospace;border:0;background:#fff;color:var(--ink);padding:3px 6px;cursor:pointer;box-shadow:inset 0 0 0 1px var(--ink)}
+.dc-mix-bar button:hover{background:#8ce7f5}
+.dc-mix-bar button.dc-mix-go{margin-left:auto;background:#ff8fc8}
+.dc-mix-lbl{font:8px 'Silkscreen',monospace;color:#8ce7f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:155px}

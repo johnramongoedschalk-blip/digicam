@@ -117,6 +117,10 @@ def build_app() -> str:
     asar_path = os.path.join(res_dir, "app.asar")
     header_hash = pack_asar(APP_SRC, asar_path)
 
+    pkg_path = os.path.join(APP_SRC, "package.json")
+    with open(pkg_path, "r", encoding="utf-8") as f:
+        app_version = json.load(f).get("version", "1.0.0")
+
     plist_path = os.path.join(OUT_APP, "Contents", "Info.plist")
     with open(plist_path, "rb") as f:
         plist = plistlib.load(f)
@@ -124,8 +128,8 @@ def build_app() -> str:
     plist["CFBundleDisplayName"] = "Digi Cam"
     plist["CFBundleName"] = "Digi Cam"
     plist["CFBundleIdentifier"] = "com.bertstudio.digicam"
-    plist["CFBundleShortVersionString"] = "1.0.0"
-    plist["CFBundleVersion"] = "1.0.0"
+    plist["CFBundleShortVersionString"] = app_version
+    plist["CFBundleVersion"] = app_version
     plist["CFBundleIconFile"] = "icon.icns"
     plist["NSCameraUsageDescription"] = "Digi Cam uses your camera to take photos."
     plist["NSMicrophoneUsageDescription"] = "Digi Cam uses your microphone when it films videos."

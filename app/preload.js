@@ -18,6 +18,10 @@ contextBridge.exposeInMainWorld('dcHost', {
   openFolder: name => ipcRenderer.invoke('dc:open-folder', name),
   requestMedia: kind => ipcRenderer.invoke('dc:request-media', kind),
   openPrivacy: () => ipcRenderer.send('dc:open-privacy'),
+  getSettings: () => ipcRenderer.invoke('dc:get-settings'),
+  setMaxSize: on => ipcRenderer.invoke('dc:set-max-size', on),
+  chooseSaveDir: () => ipcRenderer.invoke('dc:choose-save-dir'),
+  resetSaveDir: () => ipcRenderer.invoke('dc:reset-save-dir'),
   onFlushRec: cb => ipcRenderer.on('dc:flush-rec', cb),
   flushDone: () => ipcRenderer.send('dc:flush-done'),
 });

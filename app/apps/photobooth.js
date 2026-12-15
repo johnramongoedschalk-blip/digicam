@@ -27,8 +27,8 @@ const W = 960, H = 720;                      // preview / capture size (4:3)
 // ---------- the camera picture ----------
 const IMG = 'assets/digicam-back.png', IW = 906, IH = 470;         // image size (px)
 const LCD = { x:69, y:124, w:486, h:293 };                          // the see-through screen
-// Simon (Dec 2026): three modes, the mode button / MENU go round them in this order
-const MODES = ['single', 'strip', 'video'], MODE_N = { single:'Single', strip:'4-Strip', video:'Video' };
+// modes: Single, 4-Strip, 4-Grid (2x2), Video
+const MODES = ['single', 'strip', 'grid4', 'video'], MODE_N = { single:'Single', strip:'4-Strip', grid4:'4-Grid', video:'Video' };
 // video: what the screen shows (effects, green screen, face stickers) + her mic, no length limit.
 // mp4 first (plays in every Windows app), webm if this Chromium can't make mp4.
 const VIDEO = { fps:30, bitrate:6e6, types:['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'] };
@@ -48,6 +48,7 @@ const SET_R = 24;                       // FUNC./SET = the middle of the wheel
 const SOUNDS = { shutter:'assets/digicam/shutter.mp3', beep:'assets/digicam/beep.mp3', key:'assets/digicam/key.mp3', rec:'assets/digicam/rec.mp3' };   // shutter + rec = Simon's (Dec 2026); beep / key: PLACEHOLDER until a file is there
 const TIMERS = [0, 3, 5, 10];
 const DISP_KEY = 'gfos.dc.disp';
+const MIX_KEY = 'gfos.dc.mix4';
 const PAGES = [
   ['sepia', 'bw', 'glow', 'comic', 'normal', 'pencil', 'thermal', 'xray', 'popart'],
   ['bulge', 'dent', 'twirl', 'squeeze', 'normal', 'mirror', 'tunnel', 'fisheye', 'stretch'],
@@ -57,8 +58,22 @@ const PAGES = [
   ['soft', 'dreamy', 'film', 'y2k', 'normal', 'peach', 'flash', 'softbw', 'sparkle'],
   ['pink', 'pinkfade', 'pinkgirl', 'dreamfilm', 'normal', 'dispo', 'indie', 'camcorder', 'pola680'],
   ['instax', 'superia', 'xpro', 'fuji400h', 'normal', null, null, null, null],
+  ['ccd2006', 'isight07', 'minidv', 'pocket98', 'normal', 'paparazzi', 'club04', 'mcbling', 'myspace05'],
+  ['aero', 'aquabubble', 'sunny07', 'prism', 'normal', null, null, null, null],
+  ['mix_late05', 'mix_flashgloss', 'mix_ccd06', 'mix_midnight', 'mix_custom', 'mix_frutiger', 'mix_webcam', 'mix_film', 'mix_pocket'],
 ];
-const PAGE_NAMES = ['COLOURS', 'FUNHOUSE', 'GREEN SCREEN', 'GREEN SCREEN 2', 'FACES', 'PRETTY', 'RETRO', 'FILM'];   // PLACEHOLDER names, shown under the effects grid
+const PAGE_NAMES = ['COLOURS', 'FUNHOUSE', 'GREEN SCREEN', 'GREEN SCREEN 2', 'FACES', 'PRETTY', 'RETRO', 'FILM', 'DIGICAM', 'AERO', '4-MIX'];
+const MIX_PRESETS = {
+  mix_late05:     { n:'Late Night 05', fx:['pocket98', 'minidv', 'club04', 'myspace05'] },
+  mix_flashgloss: { n:'Flash & Gloss', fx:['paparazzi', 'mcbling', 'club04', 'myspace05'] },
+  mix_ccd06:      { n:'2006 Digicam',  fx:['ccd2006', 'pocket98', 'minidv', 'paparazzi'] },
+  mix_midnight:   { n:'After Hours',   fx:['minidv', 'club04', 'isight07', 'mcbling'] },
+  mix_custom:     { n:'Custom 4-Mix',  custom:true },
+  mix_frutiger:   { n:'Frutiger Day',  fx:['aero', 'aquabubble', 'sunny07', 'prism'] },
+  mix_webcam:     { n:'Webcam 07',     fx:['isight07', 'ccd2006', 'paparazzi', 'myspace05'] },
+  mix_film:       { n:'Film Sheet',    fx:['dispo', 'pola680', 'superia', 'fuji400h'] },
+  mix_pocket:     { n:'Pocket Mix',    fx:['pocket98', 'paparazzi', 'aero', 'mcbling'] },
+};
 const FX = {
   normal:{ n:'Normal', id:0 }, sepia:{ n:'Sepia', id:1 }, bw:{ n:'Black & White', id:2 }, glow:{ n:'Glow', id:3 },
   comic:{ n:'Comic Book', id:4 }, pencil:{ n:'Colored Pencil', id:5 }, thermal:{ n:'Thermal Camera', id:6 },
@@ -92,6 +107,10 @@ const FX = {
   dreamfilm:{ n:'Dream Film', id:60, lut:3 }, dispo:{ n:'Disposable', id:60, lut:4 }, indie:{ n:'Indie Disposable', id:60, lut:5 },
   camcorder:{ n:'Camcorder 90s', id:60, lut:6 }, instax:{ n:'Instax', id:60, lut:7 }, superia:{ n:'Superia 400', id:60, lut:8 },
   pola680:{ n:'Polaroid 680', id:60, lut:9 }, xpro:{ n:'X-Pro', id:60, lut:10 }, fuji400h:{ n:'Fuji 400H', id:60, lut:11 },
+  // DIGICAM / AERO
+  ccd2006:{ n:'2006 CCD', id:101 }, isight07:{ n:'iSight 2007', id:102 }, minidv:{ n:'MiniDV 99', id:103 }, pocket98:{ n:'Pocket 98', id:104 },
+  aero:{ n:'Frutiger Aero', id:105 }, aquabubble:{ n:'Aqua Bubble', id:106 }, sunny07:{ n:'Sunny Meadow', id:107 }, prism:{ n:'Glass Prism', id:108 },
+  paparazzi:{ n:'Paparazzi', id:109 }, club04:{ n:'Club Cybershot', id:110 }, mcbling:{ n:'McBling Gloss', id:111 }, myspace05:{ n:'Myspace 05', id:112 },
 };
 const LUT_IMG = 'assets/digicam/luts.png', LUT_N = 17, LUT_K = 12;
 const FACE_DIR = 'vendor/facemesh/';
@@ -158,6 +177,18 @@ vec3 heat(float t){
   c = mix(c, vec3(1., .75, .05), smoothstep(.5, .75, t));
   return mix(c, vec3(1., 1., .85), smoothstep(.75, 1., t));
 }
+float bayer4(vec2 p){
+  vec2 f = mod(floor(p), 4.0);
+  float idx = f.y * 4.0 + f.x;
+  if (idx < 0.5) return 0.0 / 16.0; if (idx < 1.5) return 8.0 / 16.0;
+  if (idx < 2.5) return 2.0 / 16.0; if (idx < 3.5) return 10.0 / 16.0;
+  if (idx < 4.5) return 12.0 / 16.0; if (idx < 5.5) return 4.0 / 16.0;
+  if (idx < 6.5) return 14.0 / 16.0; if (idx < 7.5) return 6.0 / 16.0;
+  if (idx < 8.5) return 3.0 / 16.0; if (idx < 9.5) return 11.0 / 16.0;
+  if (idx < 10.5) return 1.0 / 16.0; if (idx < 11.5) return 9.0 / 16.0;
+  if (idx < 12.5) return 15.0 / 16.0; if (idx < 13.5) return 7.0 / 16.0;
+  if (idx < 14.5) return 13.0 / 16.0; return 5.0 / 16.0;
+}
 void main(){
   vec2 v = vUv; float fx = uFx;
   if (fx >= 20.0 && fx < 40.0) v = distort(v, fx);
@@ -194,6 +225,85 @@ void main(){
     float star = max(0., 1. - (abs(f.x) + abs(f.y)) * 3.2) + max(0., 1. - abs(f.x) * 9.) * max(0., 1. - abs(f.y) * 2.2) + max(0., 1. - abs(f.y) * 9.) * max(0., 1. - abs(f.x) * 2.2);
     if (h > .985 && lum(c) > .55) c += star * tw * vec3(1., .9, 1.); }                                                        // sparkle
   else if (fx == 60.0) { c = lutAt(c); }
+  else if (fx >= 101.0 && fx <= 112.0) {
+    vec2 dd = vUv - 0.5; float r2 = dot(dd, dd);
+    if (fx == 101.0) {
+      vec3 b = blur7(v, 0.004);
+      vec3 sharp = clamp(c + (c - cam(v + vec2(0.002, 0.0))) * 0.45, 0.0, 1.0);
+      float smear = 0.0;
+      for (int k = -4; k <= 4; k++) { float l = lum(cam(v + vec2(0.0, float(k) * 0.018))); smear += max(0.0, l - 0.82); }
+      c = sharp;
+      c = mix(c, vec3(c.r * 1.06, c.g * 1.01, c.b * 0.90), smoothstep(0.25, 0.75, lum(c)));
+      c += vec3(0.02, 0.05, 0.09) * (1.0 - smoothstep(0.0, 0.45, lum(c)));
+      c += max(b - 0.62, 0.0) * vec3(0.85, 0.80, 0.72) + smear * 0.04 * vec3(1.0, 0.96, 0.90);
+      c += (hash(vUv * 640.0 + fract(uTime)) - 0.5) * 0.035;
+    } else if (fx == 102.0) {
+      vec3 b = blur7(v, 0.006);
+      c = mix(c, 1.0 - (1.0 - c) * (1.0 - b * 0.45), 0.7);
+      c = c * 0.86 + vec3(0.05, 0.065, 0.075);
+      c *= vec3(1.04, 0.99, 0.94);
+      c *= 1.0 - r2 * 0.35;
+      c += (hash(floor(vUv * vec2(320.0, 240.0)) + fract(uTime * 12.0)) - 0.5) * 0.045;
+    } else if (fx == 103.0) {
+      float jit = (hash(vec2(floor(vUv.y * 120.0), floor(uTime * 14.0))) - 0.5) * 0.003;
+      c = vec3(cam(v + vec2(0.005 + jit, 0.0)).r, cam(v + vec2(jit, 0.0)).g, cam(v + vec2(-0.005 + jit, 0.0)).b);
+      c = mix(c, blur7(v, 0.004), 0.22) * vec3(0.96, 1.01, 1.06);
+      c *= 0.92 + 0.08 * sin(vUv.y * 420.0);
+      c = c * 0.92 + 0.05;
+    } else if (fx == 104.0) {
+      vec2 px = floor(v * vec2(192.0, 144.0)) / vec2(192.0, 144.0);
+      float l = smoothstep(0.08, 0.92, lum(cam(px)));
+      float q = clamp(floor(l * 3.0 + bayer4(vUv * vec2(192.0, 144.0))) / 3.0, 0.0, 1.0);
+      vec3 p0 = vec3(0.09, 0.19, 0.13), p1 = vec3(0.24, 0.42, 0.28), p2 = vec3(0.56, 0.72, 0.44), p3 = vec3(0.86, 0.93, 0.72);
+      c = q < 0.34 ? mix(p0, p1, q * 3.0) : (q < 0.67 ? mix(p1, p2, (q - 0.33) * 3.0) : mix(p2, p3, (q - 0.66) * 3.0));
+    } else if (fx == 105.0) {
+      vec3 b = blur7(v, 0.005);
+      c = smoothstep(0.03, 0.95, c);
+      c = vec3(c.r * 0.94, c.g * 1.07, c.b * 1.12);
+      c += max(b - 0.55, 0.0) * vec3(0.35, 0.75, 0.88);
+      c = mix(c, vec3(0.70, 0.95, 1.0), pow(max(0.0, 1.0 - vUv.y), 3.0) * 0.14);
+    } else if (fx == 106.0) {
+      vec3 b = blur7(v, 0.006);
+      c = mix(c * 0.88 + vec3(0.06, 0.11, 0.14), vec3(0.55, 0.92, 1.0), 0.14);
+      float irid = sin((vUv.x + vUv.y) * 9.0 + lum(c) * 4.0);
+      vec3 sheen = vec3(0.5 + 0.5 * sin(irid), 0.5 + 0.5 * sin(irid + 2.1), 0.5 + 0.5 * sin(irid + 4.2));
+      c += max(b - 0.62, 0.0) * sheen * 0.45;
+    } else if (fx == 107.0) {
+      vec3 b = blur7(v, 0.007);
+      c = 1.0 - (1.0 - c * 1.08) * (1.0 - b * 0.52);
+      c = mix(c, vec3(0.90, 0.98, 1.0), 0.12) * vec3(0.98, 1.04, 1.05);
+    } else if (fx == 108.0) {
+      vec2 sh = dd * (0.016 + 0.025 * r2);
+      c = vec3(cam(v + sh).r, cam(v).g, cam(v - sh).b);
+      c = smoothstep(0.02, 0.96, c) * vec3(0.94, 1.05, 1.08);
+      c += max(blur7(v, 0.004) - 0.68, 0.0) * vec3(0.4, 0.85, 0.95);
+    } else if (fx == 109.0) {
+      float fall = clamp(1.22 - r2 * 2.1, 0.25, 1.28);
+      c = mix(vec3(lum(c)), smoothstep(0.04, 0.90, c * fall), 1.15) * vec3(1.03, 1.00, 1.05);
+      c += (hash(vUv * 700.0) - 0.5) * 0.04;
+    } else if (fx == 110.0) {
+      vec3 b = blur7(v, 0.006); float l = lum(c);
+      c = smoothstep(0.08, 0.88, c);
+      c = mix(mix(c, vec3(0.08, 0.26, 0.42), 0.28), c * vec3(1.14, 0.72, 1.02), smoothstep(0.25, 0.8, l));
+      c += max(b - 0.52, 0.0) * vec3(0.95, 0.35, 0.85);
+      c *= 1.05 - r2 * 0.8;
+    } else if (fx == 111.0) {
+      vec3 b = blur7(v, 0.006);
+      c = c * vec3(1.10, 0.96, 0.92) + vec3(0.04, 0.015, 0.03);
+      c = 1.0 - (1.0 - c) * (1.0 - b * 0.42);
+      c = mix(c, vec3(1.0, 0.78, 0.92), smoothstep(0.65, 1.0, lum(c)) * 0.22);
+      vec2 g = floor(vUv * vec2(96.0, 72.0)); float h = hash(g);
+      float tw = 0.5 + 0.5 * sin(uTime * 4.5 + h * 35.0); vec2 f = fract(vUv * vec2(96.0, 72.0)) - 0.5;
+      float star = max(0.0, 1.0 - (abs(f.x) + abs(f.y)) * 3.0) + max(0.0, 1.0 - abs(f.x) * 8.0) * max(0.0, 1.0 - abs(f.y) * 2.2) + max(0.0, 1.0 - abs(f.y) * 8.0) * max(0.0, 1.0 - abs(f.x) * 2.2);
+      if (h > 0.982 && lum(c) > 0.52) c += star * tw * vec3(1.0, 0.82, 0.95);
+    } else if (fx == 112.0) {
+      vec2 buv = floor(v * vec2(160.0, 120.0)) / vec2(160.0, 120.0);
+      c = mix(c, cam(buv), 0.35) + (c - cam(v + vec2(0.003, 0.003))) * 0.9;
+      c = smoothstep(0.07, 0.88, c) * vec3(0.95, 0.94, 1.08);
+      c += vec3(0.05, 0.0, 0.04) * (1.0 - lum(c));
+    }
+    c = clamp(c, 0.0, 1.0);
+  }
   else if (fx == 40.0) {
     vec3 bg = texture2D(uBg, vUv).rgb;
     float m = uHasMask < .5 ? 1.0 : (uRefine > .5 ? refinedMask(v) : smoothstep(.05, .95, rawMask(v)));
@@ -468,8 +578,20 @@ function loadLuts(){
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); upload(3, G.T.luts, img); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     st.lutState = 'ready'; }).catch(() => { if (st) st.lutState = null; });
 }
+function activeFourFx(){
+  if (st && st.mix && st.mix.length === 4) return st.mix;
+  const fx = (st && st.fx) || 'normal';
+  return [fx, fx, fx, fx];
+}
+function activeDrawFx(){
+  if (!st) return 'normal';
+  if (st.busySingle) return st.busySingle;
+  if (st.mode === 'strip' && st.shotIdx >= 0) return activeFourFx()[st.shotIdx];
+  if (st.mode === 'strip' && st.mix) return st.mix[0];
+  return st.fx;
+}
 function drawFx(name, x, y, w, h){
-  const { gl, u } = st.G, f = FX[name];
+  const { gl, u } = st.G, f = FX[name] || FX.normal;
   gl.viewport(x, y, w, h);
   gl.uniform1f(u.fx, f.lut != null && st.lutState !== 'ready' ? 0 : f.id);   // plain camera until the LUT picture is in
   gl.uniform1f(u.hasMask, st.mask ? 1 : 0);
@@ -478,6 +600,28 @@ function drawFx(name, x, y, w, h){
   if (f.lut != null) { gl.uniform1f(u.lut, f.lut); loadLuts(); }
   if (f.bg) { const c = st.bgCache && st.bgCache[f.bg]; if (c) upload(2, st.G.T.bg, c); else bgFor(f.bg); }
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+function drawFourGL(list, x, y, w, h, gap){
+  const qw = (w - gap) / 2, qh = (h - gap) / 2;
+  for (let q = 0; q < 4; q++) {
+    const col = q % 2, row = Math.floor(q / 2);
+    drawFx(list[q], Math.round(x + col * (qw + gap)), Math.round(y + (1 - row) * (qh + gap)), Math.round(qw), Math.round(qh));
+  }
+}
+function drawFourFaces(fx2, faces, list, x, y, w, h, gap, tSec){
+  const qw = (w - gap) / 2, qh = (h - gap) / 2;
+  for (let q = 0; q < 4; q++) {
+    const f = FX[list[q]]; if (!f || !f.face) continue;
+    const col = q % 2, row = Math.floor(q / 2);
+    const qx = x + col * (qw + gap), qy = y + row * (qh + gap);
+    fx2.save(); fx2.beginPath(); fx2.rect(qx, qy, qw, qh); fx2.clip(); fx2.translate(qx, qy); fx2.scale(qw / W, qh / H);
+    drawFaces(fx2, faces, f.face, tSec); fx2.restore();
+  }
+}
+function tileFxList(name){
+  const p = MIX_PRESETS[name];
+  if (!p) return [name];
+  return p.custom ? st.customMix : p.fx;
 }
 function frame(t){
   if (!st) return;
@@ -489,31 +633,54 @@ function frame(t){
   const s = va > A ? [A / va, 1] : [1, va / A]; gl.uniform2f(u.cropS, s[0], s[1]); gl.uniform2f(u.cropO, (1 - s[0]) / 2, (1 - s[1]) / 2);
   gl.uniform1f(u.time, t / 1000);
   upload(0, st.G.T.cam, v);
-  const needSeg = st.grid ? PAGES[st.page].some(n => n && FX[n].bg) : !!FX[st.fx].bg;
-  if (st.grid ? PAGES[st.page].includes('animals') : st.fx === 'animals') { bgFor('animals'); st.af && st.af.compose(); }
+  const activeList = st.grid
+    ? PAGES[st.page].flatMap(n => n ? tileFxList(n) : [])
+    : (st.screen === 'mix' ? st.customMix : (st.mode === 'grid4' && !st.busySingle ? activeFourFx() : [activeDrawFx()]));
+  const needSeg = activeList.some(n => FX[n] && FX[n].bg);
+  if (activeList.includes('animals')) { bgFor('animals'); st.af && st.af.compose(); }
   if (needSeg) {
     startMatte(); stepMatte();
     if (st.mask && st.maskDirty) { upload(1, st.G.T.mask, st.mask); st.maskDirty = false; }
   }
-  const needFace = st.grid ? PAGES[st.page].some(n => n && FX[n].face) : !!FX[st.fx].face;
+  const needFace = activeList.some(n => FX[n] && FX[n].face);
   if (needFace) { startFace(); stepFace(); }
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   if (st.grid) {
     const gap = 12, tw = (W - gap * 4) / 3, th = (H - gap * 4) / 3;
     PAGES[st.page].forEach((name, i) => { if (!name) return; const cx = i % 3, cy = 2 - Math.floor(i / 3);
-      drawFx(name, Math.round(gap + cx * (tw + gap)), Math.round(gap + cy * (th + gap)), Math.round(tw), Math.round(th)); });
-  } else drawFx(st.fx, 0, 0, W, H);
+      const gx = Math.round(gap + cx * (tw + gap)), gy = Math.round(gap + cy * (th + gap));
+      if (MIX_PRESETS[name]) drawFourGL(tileFxList(name), gx, gy, Math.round(tw), Math.round(th), 3);
+      else drawFx(name, gx, gy, Math.round(tw), Math.round(th));
+    });
+  } else if (st.screen === 'mix') {
+    drawFourGL(st.customMix, 8, 60, W - 16, H - 68, 10);
+  } else if (st.mode === 'grid4' && !st.busySingle) {
+    drawFourGL(activeFourFx(), 10, 10, W - 20, H - 20, 10);
+  } else {
+    drawFx(activeDrawFx(), 0, 0, W, H);
+  }
   // face stickers on the 2D layer over the preview (also copied into the photo by grab())
   const fx2 = st.fcx; fx2.clearRect(0, 0, W, H);
   const faces = st.faces && performance.now() - st.faceSeen < 600 ? st.faces : [];
   if (faces.length && needFace) {
     if (st.grid) {
       const gap = 12, tw = (W - gap * 4) / 3, th = (H - gap * 4) / 3;
-      PAGES[st.page].forEach((name, i) => { if (!name || !FX[name].face) return;
+      PAGES[st.page].forEach((name, i) => { if (!name) return;
         const tx = gap + (i % 3) * (tw + gap), ty = gap + Math.floor(i / 3) * (th + gap);
-        fx2.save(); fx2.beginPath(); fx2.rect(tx, ty, tw, th); fx2.clip(); fx2.translate(tx, ty); fx2.scale(tw / W, th / H);
-        drawFaces(fx2, faces, FX[name].face, t / 1000); fx2.restore(); });
-    } else drawFaces(fx2, faces, FX[st.fx].face, t / 1000);
+        if (MIX_PRESETS[name]) drawFourFaces(fx2, faces, tileFxList(name), tx, ty, tw, th, 3, t / 1000);
+        else if (FX[name] && FX[name].face) {
+          fx2.save(); fx2.beginPath(); fx2.rect(tx, ty, tw, th); fx2.clip(); fx2.translate(tx, ty); fx2.scale(tw / W, th / H);
+          drawFaces(fx2, faces, FX[name].face, t / 1000); fx2.restore();
+        }
+      });
+    } else if (st.screen === 'mix') {
+      drawFourFaces(fx2, faces, st.customMix, 8, 8, W - 16, H - 68, 10, t / 1000);
+    } else if (st.mode === 'grid4' && !st.busySingle) {
+      drawFourFaces(fx2, faces, activeFourFx(), 10, 10, W - 20, H - 20, 10, t / 1000);
+    } else {
+      const cur = activeDrawFx();
+      if (FX[cur] && FX[cur].face) drawFaces(fx2, faces, FX[cur].face, t / 1000);
+    }
   }
   if (st.rec) { const m = st.rec.mx; m.drawImage(st.canvas, 0, 0); m.drawImage(st.fcv, 0, 0); }   // video: the frame as she sees it
 }
@@ -547,7 +714,8 @@ async function save(canvas, kind, orig){
     const t = st.target; st.target = null; st.root.classList.remove('diary-mode');
     await t.onPhoto(await toBlob(canvas)); return null;
   }
-  const rec = { id:'ph' + Date.now() + Math.random().toString(36).slice(2, 5), kind, name:`${kind === 'strip' ? 'Photo Strip' : 'Photo'} ${stamp()}.jpg`, blob:await toBlob(canvas), added:Date.now() };
+  const label = kind === 'strip' ? 'Photo Strip' : kind === 'grid4' ? 'Photo Grid' : 'Photo';
+  const rec = { id:'ph' + Date.now() + Math.random().toString(36).slice(2, 5), kind, name:`${label} ${stamp()}.jpg`, blob:await toBlob(canvas), added:Date.now() };
   if (orig) { rec.orig = await toBlob(orig); rec.fx = st.fx; }   // Gallery: the photo without its effect + which effect it was
   await PDB.add(rec); await loadPhotos(); toast('saved'); return rec;
 }
@@ -561,29 +729,63 @@ function makeStrip(shots){   // PLACEHOLDER strip design: white strip, pastel ma
   x.fillText(new Date().toLocaleDateString(), c.width / 2, c.height - foot / 2 + 4);
   return c;
 }
+function makeGrid4(shots){
+  const pw = 480, ph = 360, m = 20, gap = 14, foot = 58, c = document.createElement('canvas');
+  c.width = m * 2 + pw * 2 + gap; c.height = m + ph * 2 + gap + foot; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, c.height); g.addColorStop(0, '#fff6fb'); g.addColorStop(.5, '#f6f1ff'); g.addColorStop(1, '#effcfd');
+  x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+  shots.forEach((s, i) => { const col = i % 2, row = Math.floor(i / 2); x.drawImage(s, m + col * (pw + gap), m + row * (ph + gap), pw, ph); });
+  x.fillStyle = '#c4457f'; x.font = '20px Audiowide, sans-serif'; x.textAlign = 'center';
+  x.fillText(new Date().toLocaleDateString(), c.width / 2, c.height - foot / 2 + 6);
+  return c;
+}
+function renderSingleShot(fxName){
+  const { gl } = st.G;
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  drawFx(fxName, 0, 0, W, H);
+  const fx2 = st.fcx; fx2.clearRect(0, 0, W, H);
+  const faces = st.faces && performance.now() - st.faceSeen < 600 ? st.faces : [];
+  if (faces.length && FX[fxName] && FX[fxName].face) drawFaces(fx2, faces, FX[fxName].face, performance.now() / 1000);
+}
 async function shoot(){
   if (!st) return;
   if (st.rec) return stopRec();
   if (st.busy || !st.camOk) return;
   if (st.mode === 'video' && !st.target) return startVideo();   // a diary snap is always a photo
-  const wasGrid = st.grid;
+  const wasGrid = st.grid || st.screen === 'mix';
   closeAll();
   st.busy = true; st.root.classList.add('busy');
-  if (wasGrid) await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));   // let the single view draw first
+  if (wasGrid) await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));   // let the single/live view draw first
+  const freezeImgs = st.root.querySelectorAll('.pb-gfreeze img');
+  freezeImgs.forEach(img => { img.classList.remove('on'); img.removeAttribute('src'); });
   try {
     const one = async () => { flash(); const c = grab(), o = grabOrig(); return save(c, 'photo', o); };
-    if (st.mode !== 'strip') { if (!st.timer || await countdown(st.timer)) await one(); }
-    else {
+    if (st.mode !== 'strip' && st.mode !== 'grid4') {
+      if (!st.timer || await countdown(st.timer)) await one();
+    } else {
+      const four = activeFourFx(), isG4 = st.mode === 'grid4';
+      if (isG4) st.root.classList.add('gcapturing');
       const shots = [];
       for (let i = 0; i < 4; i++) {
+        st.shotIdx = i;
         if (!(await countdown(i === 0 ? 3 : 2))) break;
-        flash(); shots.push(grab()); setDots(i + 1);
+        st.busySingle = four[i];
+        renderSingleShot(four[i]);
+        flash();
+        const shot = grab();
+        st.busySingle = null;
+        shots.push(shot);
+        setDots(i + 1);
+        if (isG4 && freezeImgs[i]) { freezeImgs[i].src = shot.toDataURL('image/jpeg', 0.85); freezeImgs[i].classList.add('on'); }
         await new Promise(r => setTimeout(r, 450));
       }
+      st.shotIdx = -1; st.busySingle = null;
+      st.root.classList.remove('gcapturing');
+      freezeImgs.forEach(img => { img.classList.remove('on'); img.removeAttribute('src'); });
       setDots(0);
-      if (shots.length === 4) await save(makeStrip(shots), 'strip');
+      if (shots.length === 4) await save(isG4 ? makeGrid4(shots) : makeStrip(shots), isG4 ? 'grid4' : 'strip');
     }
-  } finally { if (st) { st.busy = false; st.root.classList.remove('busy'); } }
+  } finally { if (st) { st.shotIdx = -1; st.busySingle = null; st.root.classList.remove('gcapturing'); st.busy = false; st.root.classList.remove('busy'); } }
 }
 function setDots(n){ st.root.querySelectorAll('.pb-dots i').forEach((d, i) => d.classList.toggle('on', i < n)); }
 
@@ -684,16 +886,23 @@ function stopVid(){
 function closePlay(){ stopVid(); st.root.querySelector('.pb-view').classList.remove('on', 'isvid'); st.root.classList.remove('play'); }
 
 // ---------- effects grid (FUNC./SET) ----------
-const ALL_FX = PAGES.flat().filter(Boolean);
+const ALL_FX = [...new Set(PAGES.flat().filter(n => n && FX[n]))];
 function openGrid(){ closeAll(); st.screen = 'grid'; st.grid = true; st.root.classList.add('grid');
+  if ((st.mode === 'grid4' || st.mode === 'strip') && st.mixKey) {
+    st.page = PAGES.findIndex(p => p.includes(st.mixKey));
+    if (st.page >= 0) { st.gc = PAGES[st.page].indexOf(st.mixKey); labelGrid(); return; }
+  }
   // Normal is on every page: stay on the page she was on
   if (!(PAGES[st.page] || []).includes(st.fx)) st.page = PAGES.findIndex(p => p.includes(st.fx)); if (st.page < 0) st.page = 0; st.gc = PAGES[st.page].indexOf(st.fx); labelGrid(); }
 function closeGrid(){ st.grid = false; st.root.classList.remove('grid'); }
 function labelGrid(){
   const cells = st.root.querySelectorAll('.pb-cell');
   PAGES[st.page].forEach((name, i) => {
-    cells[i].querySelector('span').textContent = name ? FX[name].n : '';
-    cells[i].classList.toggle('empty', !name); cells[i].classList.toggle('sel', name === st.fx); cells[i].classList.toggle('cur', i === st.gc);
+    const item = name ? (FX[name] || MIX_PRESETS[name]) : null;
+    cells[i].querySelector('span').textContent = item ? item.n : '';
+    cells[i].classList.toggle('empty', !name);
+    cells[i].classList.toggle('sel', name === (st.mixKey || st.fx));
+    cells[i].classList.toggle('cur', i === st.gc);
   });
   st.root.querySelectorAll('.dc-pages b').forEach((b, i) => b.classList.toggle('on', i === st.page));
   st.root.querySelector('.dc-pname').textContent = '\u25C0 ' + PAGE_NAMES[st.page] + ' \u25B6';
@@ -706,7 +915,73 @@ function gridMove(dx, dy){
   if (!PAGES[st.page][st.gc]) st.gc = PAGES[st.page].findIndex(Boolean);
   labelGrid();
 }
-function pickFx(name){ if (!name) return; st.fx = name; closeAll(); toast(FX[name].n); }
+function pickFx(name){
+  if (!name) return;
+  const mp = MIX_PRESETS[name];
+  if (mp) {
+    if (mp.custom) { openMixEditor(); return; }
+    st.mix = [...mp.fx]; st.mixName = mp.n; st.mixKey = name;
+    if (st.mode !== 'strip') st.mode = 'grid4';
+    closeAll(); osd(); toast(mp.n);
+    return;
+  }
+  st.fx = name; st.mix = null; st.mixName = ''; st.mixKey = '';
+  closeAll(); osd(); toast(FX[name].n);
+}
+
+// ---------- custom 4-mix editor ----------
+function loadCustomMix(){
+  try {
+    const a = JSON.parse(localStorage.getItem(MIX_KEY) || 'null');
+    if (Array.isArray(a) && a.length === 4 && a.every(n => FX[n])) return a;
+  } catch (e) {}
+  return ['pocket98', 'minidv', 'club04', 'myspace05'];
+}
+function saveCustomMix(){
+  try { localStorage.setItem(MIX_KEY, JSON.stringify(st.customMix)); } catch (e) {}
+}
+function openMixEditor(){
+  closeAll();
+  st.screen = 'mix'; st.mixSel = st.mixSel || 0;
+  if (st.mix && st.mix.length === 4 && !st.mixKey) st.customMix = [...st.mix];
+  st.root.classList.add('mix');
+  drawMixEditor();
+}
+function closeMixEditor(){ st.root.classList.remove('mix'); }
+function drawMixEditor(){
+  if (!st) return;
+  const sqs = st.root.querySelectorAll('.dc-mix-sq');
+  sqs.forEach((sq, i) => {
+    sq.classList.toggle('cur', i === st.mixSel);
+    sq.querySelector('span').textContent = `${i + 1}: ${(FX[st.customMix[i]] || FX.normal).n}`;
+  });
+  const lbl = st.root.querySelector('.dc-mix-lbl');
+  if (lbl) lbl.textContent = `Sq ${st.mixSel + 1}: ${(FX[st.customMix[st.mixSel]] || FX.normal).n}`;
+}
+function mixCycle(d){
+  if (!st) return;
+  const cur = st.customMix[st.mixSel] || 'normal';
+  const i = ALL_FX.indexOf(cur);
+  st.customMix[st.mixSel] = ALL_FX[(i + d + ALL_FX.length) % ALL_FX.length];
+  saveCustomMix();
+  drawMixEditor();
+}
+function mixRandomize(){
+  if (!st) return;
+  const pool = ALL_FX.filter(n => n !== 'normal' && !(FX[n] && FX[n].bg));
+  for (let i = 0; i < 4; i++) st.customMix[i] = pool[Math.floor(Math.random() * pool.length)];
+  saveCustomMix();
+  drawMixEditor();
+}
+function applyCustomMix(){
+  if (!st) return;
+  st.mix = [...st.customMix];
+  st.mixName = 'Custom 4-Mix';
+  st.mixKey = 'mix_custom';
+  if (st.mode !== 'strip') st.mode = 'grid4';
+  saveCustomMix();
+  closeAll(); osd(); toast('Custom 4-Mix');
+}
 
 // ---------- print/share (Simon): send the photo on the screen somewhere ----------
 // Diary + one row per desktop folder she has made (apps/folders.js). Row wording "> name" is PLACEHOLDER.
@@ -741,21 +1016,87 @@ async function doShare(){
   closeShare(); const ok = await o.go(r); toast(ok ? o.done : "couldn't send it");
 }
 
-// ---------- on-screen menu (MENU) ----------
+// ---------- on-screen menu (MENU) + Settings ----------
 const MENU = [
   { k:'mode',  n:'Mode',       vals:() => MODES,               show:v => MODE_N[v] },
   { k:'timer', n:'Self-timer', vals:() => TIMERS,              show:v => v ? v + ' s' : 'Off' },
   { k:'fx',    n:'Effect',     vals:() => ALL_FX,              show:v => FX[v].n },
+  { k:'mix4',  n:'4-Shot Mix', action:() => openMixEditor() },
+  ...(window.dcHost && dcHost.chooseSaveDir ? [{ k:'settings', n:'Save folder', action:() => openSettings() }] : []),
 ];
 function openMenu(){ closeAll(); st.screen = 'menu'; st.mi = st.mi || 0; st.root.classList.add('menu'); drawMenu(); }
 function closeMenu(){ st.root.classList.remove('menu'); }
 function drawMenu(){
-  st.root.querySelector('.dc-menu ul').innerHTML = MENU.map((m, i) =>
-    `<li class="${i === st.mi ? 'cur' : ''}" data-i="${i}"><span>${m.n}</span><b>&#9664; ${m.show(st[m.k])} &#9654;</b></li>`).join('');
+  st.root.querySelector('.dc-menu:not(.dc-share):not(.dc-settings) ul').innerHTML = MENU.map((m, i) =>
+    `<li class="${i === st.mi ? 'cur' : ''}" data-i="${i}"><span>${m.n}</span><b>${m.action ? '&#9654;' : `&#9664; ${m.show(st[m.k])} &#9654;`}</b></li>`).join('');
 }
 function menuChange(d){
-  const m = MENU[st.mi], v = m.vals(), i = v.indexOf(st[m.k]);
-  st[m.k] = v[(i + d + v.length) % v.length]; drawMenu(); osd();
+  const m = MENU[st.mi]; if (!m) return;
+  if (m.action) { m.action(); return; }
+  const v = m.vals(), i = v.indexOf(st[m.k]);
+  st[m.k] = v[(i + d + v.length) % v.length];
+  if (m.k === 'fx') { st.mix = null; st.mixName = ''; st.mixKey = ''; }
+  drawMenu(); osd();
+}
+
+const SETTINGS_ROWS = [
+  { n:'Camera size', val:() => st.maxSize ? 'Max fit' : 'Normal', go: async () => toggleMaxSize() },
+  { n:'Change save folder...', go: async () => {
+      if (!window.dcHost || !dcHost.chooseSaveDir) return null;
+      const res = await dcHost.chooseSaveDir();
+      if (res && res.saveDir) st.saveDir = res.saveDir;
+      return res && res.ok ? 'save folder updated' : null;
+  }},
+  { n:'Open save folder', go: async () => {
+      if (!window.dcHost || !dcHost.openFolder) return null;
+      await dcHost.openFolder();
+      return 'opened folder';
+  }},
+  { n:'Reset save folder', go: async () => {
+      if (!window.dcHost || !dcHost.resetSaveDir) return null;
+      const res = await dcHost.resetSaveDir();
+      if (res && res.saveDir) st.saveDir = res.saveDir;
+      return 'reset to default';
+  }},
+];
+async function toggleMaxSize(){
+  if (!st || !window.dcHost || !dcHost.setMaxSize) return null;
+  const res = await dcHost.setMaxSize();
+  if (!st || !res) return null;
+  st.maxSize = !!res.maxSize;
+  if (window.DigiCamApp && DigiCamApp.applyZoom) DigiCamApp.applyZoom(res.z);
+  const btn = st.root.querySelector('.dc-ctl-max');
+  if (btn) btn.classList.toggle('on', st.maxSize);
+  if (st.screen === 'settings') drawSettings();
+  const msg = st.maxSize ? 'max fit' : 'normal size';
+  toast(msg);
+  return msg;
+}
+async function openSettings(){
+  closeAll(); st.screen = 'settings'; st.seti = 0; st.root.classList.add('settings');
+  if (window.dcHost && dcHost.getSettings) {
+    try {
+      const s = await dcHost.getSettings();
+      if (s && s.saveDir) st.saveDir = s.saveDir;
+      if (s) st.maxSize = !!s.maxSize;
+    } catch (e) {}
+  }
+  drawSettings();
+}
+function closeSettings(){ st.root.classList.remove('settings'); }
+function drawSettings(){
+  if (!st) return;
+  const p = st.root.querySelector('.dc-spath');
+  if (p) p.textContent = st.saveDir || 'Pictures/Digi Cam';
+  st.root.querySelector('.dc-settings ul').innerHTML = SETTINGS_ROWS.map((r, i) =>
+    `<li class="${i === st.seti ? 'cur' : ''}" data-i="${i}"><span>${r.n}</span><b>${r.val ? r.val() : '&#9654;'}</b></li>`).join('');
+}
+async function doSettings(){
+  const row = SETTINGS_ROWS[st.seti]; if (!row) return;
+  const msg = await row.go();
+  if (!st) return;
+  drawSettings();
+  if (msg) toast(msg);
 }
 
 // ---------- info on the screen (DISP.), toasts ----------
@@ -763,8 +1104,8 @@ function osd(){
   if (!st) return;
   const $ = s => st.root.querySelector(s);
   $('.dc-mode').textContent = MODE_N[st.mode].toUpperCase();
-  $('.dc-timer').textContent = st.timer && st.mode !== 'strip' ? '⏱ ' + st.timer + 'S' : '';
-  $('.dc-fx').textContent = st.fx !== 'normal' ? FX[st.fx].n : '';
+  $('.dc-timer').textContent = st.timer && st.mode !== 'strip' && st.mode !== 'grid4' ? '⏱ ' + st.timer + 'S' : '';
+  $('.dc-fx').textContent = (st.mode === 'grid4' || st.mode === 'strip') && st.mixName ? st.mixName : (st.fx !== 'normal' ? FX[st.fx].n : '');
   $('.dc-count').textContent = (st.photos || []).length;
   st.root.classList.toggle('nodisp', !st.disp);
 }
@@ -772,7 +1113,7 @@ function toast(t){
   if (!st) return; const e = st.root.querySelector('.dc-toast');
   e.textContent = t; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on');
 }
-function closeAll(){ if (!st) return; closeGrid(); closeMenu(); closeShare(); closePlay(); st.screen = 'live'; }
+function closeAll(){ if (!st) return; closeGrid(); closeMenu(); closeShare(); closeSettings(); closeMixEditor(); closePlay(); st.screen = 'live'; }
 
 // ---------- buttons ----------
 function keyAt(x, y){   // image px -> which button (wheel split by angle)
@@ -809,23 +1150,31 @@ function press(k){
     case 'print': sc === 'share' ? closeShare() : openShare(); break;   // send the photo on screen to the Diary / a folder
     case 'set':
       if (sc === 'share') doShare();
+      else if (sc === 'settings') doSettings();
+      else if (sc === 'mix') applyCustomMix();
       else if (sc === 'grid') pickFx(PAGES[st.page][st.gc]);
-      else if (sc === 'menu' || sc === 'play') closeAll();
+      else if (sc === 'menu') { if (MENU[st.mi] && MENU[st.mi].action) MENU[st.mi].action(); else closeAll(); }
+      else if (sc === 'play') closeAll();
       else openGrid();
       break;
     case 'left': case 'right': { const d = k === 'left' ? -1 : 1;
       if (sc === 'grid') gridMove(d, 0);
       else if (sc === 'menu') menuChange(d);
+      else if (sc === 'mix') mixCycle(d);
+      else if (sc === 'settings') {}
       else if (sc === 'share') { st.si = (st.si + d + SHARE.length) % SHARE.length; drawShare(); }
       else if (sc === 'play') { if (st.photos.length) { st.pi = (st.pi + d + st.photos.length) % st.photos.length; showPhoto(); } }
-      else {   // Simon: left / right in live view loop through the page she picked from (Normal included), never leave it
+      else {   // left / right in live view loop through the page picked from (Normal included)
+        st.mix = null; st.mixName = ''; st.mixKey = '';
         if (!(PAGES[st.page] || []).includes(st.fx)) st.page = Math.max(0, PAGES.findIndex(p => p.includes(st.fx)));
-        const set = PAGES[st.page].filter(Boolean), i = set.indexOf(st.fx);
+        const set = PAGES[st.page].filter(n => n && FX[n]), i = set.indexOf(st.fx);
         st.fx = set[(i + d + set.length) % set.length]; osd(); toast(FX[st.fx].n); }
       break; }
     case 'up': case 'down': { const d = k === 'up' ? -1 : 1;
       if (sc === 'grid') gridMove(0, d);
       else if (sc === 'menu') { st.mi = (st.mi + d + MENU.length) % MENU.length; drawMenu(); }
+      else if (sc === 'mix') { st.mixSel = (st.mixSel + d + 4) % 4; drawMixEditor(); }
+      else if (sc === 'settings') { st.seti = (st.seti + d + SETTINGS_ROWS.length) % SETTINGS_ROWS.length; drawSettings(); }
       else if (sc === 'share') { st.si = (st.si + d + SHARE.length) % SHARE.length; drawShare(); }
       else if (sc === 'live' && k === 'down') { st.timer = TIMERS[(TIMERS.indexOf(st.timer) + 1) % TIMERS.length]; osd(); toast(st.timer ? 'Self-timer ' + st.timer + ' s' : 'Self-timer off'); }
       break; }
@@ -837,7 +1186,7 @@ async function open(body, api){
   close();
   const win = body.closest('.win'), desk = document.getElementById('desktop');
   const tb = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--tb-h')) || 40;
-  const s = Math.min(1, (desk.clientWidth - 40) / IW, (desk.clientHeight - tb - 30) / IH);
+  const s = Math.max(.2, Math.min(4, (desk.clientWidth - 40) / IW, (desk.clientHeight - tb - 30) / IH));
   if (win) { win.style.width = IW * s + 'px'; win.style.height = IH * s + 'px';
     win.style.left = Math.max(0, Math.min(desk.clientWidth - IW * s, win.offsetLeft)) + 'px';
     win.style.top = Math.max(0, Math.min(desk.clientHeight - tb - IH * s, win.offsetTop)) + 'px'; }
@@ -847,13 +1196,25 @@ async function open(body, api){
       <div class="pb-screen">
         <canvas class="pb-canvas" width="${W}" height="${H}"></canvas>
         <canvas class="pb-canvas dc-facecv" width="${W}" height="${H}"></canvas>
+        <div class="pb-gfreeze">${'<img alt="">'.repeat(4)}</div>
         <div class="pb-cells">${'<div class="pb-cell"><span></span></div>'.repeat(9)}</div>
+        <div class="dc-mix">
+          <div class="dc-mix-grid">${[0, 1, 2, 3].map(i => `<div class="dc-mix-sq" data-sq="${i}"><span></span></div>`).join('')}</div>
+          <div class="dc-mix-bar">
+            <button type="button" data-ma="prev">&#9664;</button>
+            <span class="dc-mix-lbl"></span>
+            <button type="button" data-ma="next">&#9654;</button>
+            <button type="button" data-ma="rand">Random</button>
+            <button type="button" data-ma="apply" class="dc-mix-go">Use 4-Mix</button>
+          </div>
+        </div>
         <div class="pb-count"></div>
         <div class="pb-flash"></div>
       </div>
       <div class="pb-view"><img alt="" draggable="true"><video class="dc-vid" playsinline></video><div class="dc-playbtn"></div><div class="dc-noph">no photos yet</div><div class="dc-pinfo"></div></div>
       <div class="dc-menu"><div class="dc-mt">MENU</div><ul></ul><div class="dc-mh">&#9650;&#9660; pick &nbsp; &#9664;&#9654; change &nbsp; SET done</div></div>
       <div class="dc-menu dc-share"><div class="dc-mt">SHARE</div><ul></ul><div class="dc-mh">&#9650;&#9660; pick &nbsp; SET send</div></div>
+      <div class="dc-menu dc-settings"><div class="dc-mt">SETTINGS</div><div class="dc-spath"></div><ul></ul><div class="dc-mh">&#9650;&#9660; pick &nbsp; SET select &nbsp; ESC back</div></div>
       <div class="dc-pages"><span class="dc-pname"></span>${'<b></b>'.repeat(PAGES.length)}</div>
       <div class="dc-osd"><span class="dc-mode"></span><span class="dc-timer"></span><span class="dc-fx"></span><span class="dc-count"></span>
         <span class="pb-dots"><i></i><i></i><i></i><i></i></span></div>
@@ -865,11 +1226,26 @@ async function open(body, api){
     <img class="dc-body" src="${IMG}" alt="" draggable="false">
     <div class="dc-press"></div>
     <div class="dc-keys"></div>
+    <div class="dc-topctl" data-nodrag>
+      <button type="button" class="dc-ctl dc-ctl-max" title="Toggle max fit / normal size" aria-label="Toggle size">&#10530;</button>
+      <button type="button" class="dc-ctl dc-ctl-set" title="Settings (Save folder & size)" aria-label="Settings">&#9881;</button>
+      <button type="button" class="dc-ctl dc-ctl-x" title="Close Digi Cam" aria-label="Close">&#10005;</button>
+    </div>
   </div>`;
   const root = body.querySelector('.pb');
   let disp = true; try { disp = localStorage.getItem(DISP_KEY) !== '0'; } catch (e) {}
   st = { root, api, canvas:root.querySelector('.pb-canvas'), fx:'normal', page:0, gc:4, grid:false, screen:'live', mode:'single', timer:0, disp,
-         mi:0, si:0, pi:0, photos:[], urls:{}, files:{}, posters:{} };
+         mi:0, si:0, seti:0, pi:0, photos:[], urls:{}, files:{}, posters:{}, saveDir:'', maxSize:false,
+         mix:null, mixName:'', mixKey:'', customMix:loadCustomMix(), mixSel:0, shotIdx:-1, busySingle:null };
+  if (window.dcHost && dcHost.getSettings) {
+    dcHost.getSettings().then(cfg => {
+      if (!st || !cfg) return;
+      st.saveDir = cfg.saveDir || '';
+      st.maxSize = !!cfg.maxSize;
+      const maxBtn = root.querySelector('.dc-ctl-max');
+      if (maxBtn) maxBtn.classList.toggle('on', st.maxSize);
+    }).catch(() => {});
+  }
   try { st.G = initGL(st.canvas); } catch (e) { console.error(e); }
   st.fcv = root.querySelector('.dc-facecv'); st.fcx = st.fcv.getContext('2d');
   ['shutter', 'beep', 'key', 'rec'].forEach(loadSfx);
@@ -884,6 +1260,22 @@ async function open(body, api){
   root.querySelectorAll('.pb-cell').forEach((c, i) => c.onclick = () => pickFx(PAGES[st.page][i]));
   root.querySelector('.dc-menu ul').addEventListener('click', e => { const li = e.target.closest('li'); if (li) { st.mi = +li.dataset.i; menuChange(1); } });
   root.querySelector('.dc-share ul').addEventListener('click', e => { const li = e.target.closest('li'); if (li) { st.si = +li.dataset.i; drawShare(); doShare(); } });
+  root.querySelector('.dc-settings ul').addEventListener('click', e => { const li = e.target.closest('li'); if (li) { st.seti = +li.dataset.i; drawSettings(); doSettings(); } });
+  root.querySelectorAll('.dc-mix-sq').forEach(sq => sq.addEventListener('click', () => {
+    keySound(); const idx = +sq.dataset.sq;
+    if (st.mixSel === idx) mixCycle(1); else { st.mixSel = idx; drawMixEditor(); }
+  }));
+  root.querySelector('.dc-mix-bar').addEventListener('click', e => {
+    const a = e.target.dataset.ma; if (!a) return;
+    keySound();
+    if (a === 'prev') mixCycle(-1);
+    else if (a === 'next') mixCycle(1);
+    else if (a === 'rand') mixRandomize();
+    else if (a === 'apply') applyCustomMix();
+  });
+  root.querySelector('.dc-ctl-max').onclick = () => { keySound(); toggleMaxSize(); };
+  root.querySelector('.dc-ctl-x').onclick = () => { keySound(); setTimeout(() => window.__os && __os.closeWin('photobooth'), 80); };
+  root.querySelector('.dc-ctl-set').onclick = () => { keySound(); if (st.screen === 'settings') closeAll(); else openSettings(); };
   root.querySelector('.pb-tcancel').onclick = cancelTarget;
   // playback: drag the photo on the screen onto her Windows desktop
   root.querySelector('.pb-view img').addEventListener('dragstart', e => {

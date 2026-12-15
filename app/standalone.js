@@ -5,7 +5,8 @@
    - drag any empty part of the camera body to move the window; clicks on the see-through bits round it go to whatever is behind */
 (() => {
 const q = new URLSearchParams(location.search);
-const Z = Math.max(.2, Math.min(1, +q.get('z') || 1)), PAD = +q.get('pad') || 14;
+let Z = Math.max(.2, Math.min(4, +q.get('z') || 1));
+const PAD = +q.get('pad') || 14;
 const IW = 906, IH = 470, IMG = 'assets/digicam-back.png';
 const LCD = { x:69, y:124, w:486, h:293 };      // the camera's screen (see-through in the picture, always "solid" here)
 const host = window.dcHost || null;               // null in a plain browser (for looking at it)
@@ -48,6 +49,14 @@ function start(){
   if (host) { clickThrough(cam); dragWindow(); }
 }
 
+function applyZoom(z){
+  Z = Math.max(.2, Math.min(4, +z || 1));
+  const desk = document.getElementById('desktop'), dc = document.querySelector('.pb.dc');
+  if (desk) { desk.style.width = IW * Z + 40 + 'px'; desk.style.height = IH * Z + 31 + 'px'; }
+  if (dc) dc.style.zoom = String(Z);
+  if (host) host.ignore(false);
+}
+
 // ---------- clicks through the see-through parts ----------
 function clickThrough(cam){
   const img = new Image(); let alpha = null;
@@ -61,6 +70,7 @@ function clickThrough(cam){
   addEventListener('mousemove', e => {
     if (dragging || e.buttons) return;                   // never switch in the middle of a drag / press
     const root = cam.querySelector('.dc'); if (!root || !alpha) return;
+    if (e.target && e.target.closest && e.target.closest('.dc-topctl')) return set(false);
     if (root.classList.contains('posing')) return set(false);   // Animal Friends pose mode covers the whole camera
     const r = root.getBoundingClientRect(), s = r.width / IW;
     const x = Math.floor((e.clientX - r.left) / s), y = Math.floor((e.clientY - r.top) / s);
@@ -76,7 +86,7 @@ let dragging = false;
 function dragWindow(){
   addEventListener('mousedown', e => {
     const t = e.target;
-    if (e.button !== 0 || !t.classList || !t.classList.contains('dc-keys') || t.hasAttribute('data-nodrag')) return;   // a button / the screen: not a drag
+    if (e.button !== 0 || !t.classList || !t.classList.contains('dc-keys') || t.hasAttribute('data-nodrag') || (t.closest && t.closest('[data-nodrag]'))) return;   // a button / the screen: not a drag
     dragging = true; host.dragStart(e.screenX, e.screenY);
   }, true);
   addEventListener('mousemove', e => {
@@ -88,5 +98,5 @@ function dragWindow(){
   addEventListener('blur', () => { if (dragging) { dragging = false; host.dragEnd(); } });
 }
 
-window.DigiCamApp = { start, shareRows: () => SHARE };
+window.DigiCamApp = { start, applyZoom, shareRows: () => SHARE };
 })();
